@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2b1b14">
+<title>Find Your Seat · Chinny &amp; Gilby</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #2b1b14; --ink: #fbf6ee; --tan: #a5835f; --card: rgba(255,255,255,.13);
+    --head: 'Marcellus','Optima',Georgia,serif;
+    --body: 'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html { color-scheme: dark }
+  body { min-height: 100vh; min-height: 100dvh; color: var(--ink); font: 400 1rem/1.5 var(--body); -webkit-font-smoothing: antialiased;
+    background: radial-gradient(120% 80% at 50% 0%, #38241b 0%, var(--bg) 60%) fixed }
+  button, input { font: inherit; color: inherit }
+  button { cursor: pointer; border: 0; background: none }
+  :focus-visible { outline: 2px solid #d9b98f; outline-offset: 3px }
+  [hidden] { display: none !important }
+
+  .page { width: min(100%, 520px); margin: 0 auto; padding: clamp(1.25rem,5vw,2.5rem) clamp(1.5rem,6vw,2rem) 3rem }
+  .back { display: inline-flex; align-items: center; gap: .9rem; font-size: .95rem; padding: .4rem 0; margin-bottom: clamp(1.6rem,6vw,2.6rem) }
+  .back svg { width: 2.8rem; height: auto; color: var(--tan); transition: transform .3s }
+  .back:hover svg { transform: translateX(-5px) }
+
+  h1 { font: 400 clamp(2.5rem,11vw,3.4rem)/1.05 var(--head); text-transform: uppercase }
+  .lead { font-size: clamp(1.05rem,3.4vw,1.2rem); line-height: 1.45; margin: .9rem 0 1.9rem; max-width: 32ch }
+
+  .field { margin-bottom: 1.5rem }
+  .label { display: block; font-size: clamp(.95rem,3vw,1.05rem); text-transform: uppercase; letter-spacing: .02em; margin-bottom: .6rem }
+  .text { width: 100%; height: 3rem; padding: 0 1rem; background: transparent; border: 1px solid rgba(255,255,255,.85); border-radius: 10px;
+    transition: border-color .25s, box-shadow .25s, background .25s }
+  .text:hover { background: rgba(255,255,255,.04) }
+  .text:focus { outline: none; border-color: #d9b98f; box-shadow: 0 0 0 3px rgba(217,185,143,.25) }
+  .text.bad { border-color: #e8a090 }
+  .hint { font-size: .8rem; color: rgba(251,246,238,.6); margin-top: .35rem }
+
+  .send { width: 100%; height: 3.3rem; margin-top: .6rem; border-radius: 99px; background: #fff; color: #1d120d; text-transform: uppercase;
+    letter-spacing: .08em; transition: background .25s, transform .25s }
+  .send:hover { background: #f3e6d4; transform: translateY(-1px) }
+  .msg { min-height: 1.4em; margin-top: .9rem; font-size: .92rem; text-align: center; color: #f0b8a8 }
+
+  /* Result */
+  .result { animation: rise .8s cubic-bezier(.22,1,.36,1) both }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+  .welcome { font-size: .95rem; text-transform: uppercase; letter-spacing: .06em; color: #d9c3a5 }
+  .seated { font-size: .85rem; text-transform: uppercase; letter-spacing: .14em; color: rgba(251,246,238,.7); margin-top: 1.4rem }
+  .seat { font: 400 clamp(3.2rem,16vw,4.6rem)/1.05 var(--head); text-transform: uppercase; color: #fff; margin: .2rem 0 .3rem }
+  .soft { background: rgba(165,131,95,.18); border: 1px solid rgba(165,131,95,.5); border-radius: 10px; padding: .8rem 1rem; font-size: .92rem; margin-top: 1rem }
+  .with { margin: 1.8rem 0 .8rem; font-size: 1rem; text-transform: uppercase; letter-spacing: .04em }
+  .list { list-style: none; counter-reset: s; border-radius: 12px; overflow: hidden; background: var(--card) }
+  .list li { counter-increment: s; display: flex; align-items: center; gap: .9rem; padding: .8rem 1.1rem; border-bottom: 1px solid rgba(255,255,255,.08) }
+  .list li:last-child { border-bottom: 0 }
+  .list li::before { content: counter(s); flex: none; width: 1.5rem; font-size: .8rem; color: rgba(251,246,238,.5) }
+  .list li.me { background: rgba(165,131,95,.35); font-weight: 600 }
+  .list li.me::after { content: "You"; margin-left: auto; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; padding: .2rem .6rem; border-radius: 99px; background: var(--tan); color: #1d120d }
+  .again { width: 100%; height: 3.1rem; margin-top: 1.6rem; border-radius: 99px; border: 1px solid rgba(255,255,255,.7); text-transform: uppercase; letter-spacing: .08em; font-size: .9rem; transition: background .25s }
+  .again:hover { background: rgba(255,255,255,.1) }
+  .multi + .multi { margin-top: 2.4rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,.12) }
+  .notfound h2 { font: 400 clamp(1.8rem,8vw,2.3rem)/1.1 var(--head); text-transform: uppercase; margin-bottom: .8rem }
+  .notfound p { max-width: 36ch }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+</style>
+</head>
+<body>
+<main class="page">
+  <button class="back" id="backBtn" type="button">
+    <svg viewBox="0 0 48 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M47 6H3M8 1 3 6l5 5"/></svg>
+    Go Back
+  </button>
+
+  <div id="intro">
+    <h1>Find your seat</h1>
+    <p class="lead">Enter your name to see where you will be seated and who will be with you.</p>
+
+    <form id="form" novalidate autocomplete="off">
+      <div class="field">
+        <label class="label" for="first">First name</label>
+        <input class="text" id="first" name="first" autocomplete="given-name" autocapitalize="words" required>
+      </div>
+      <div class="field">
+        <label class="label" for="last">Last name</label>
+        <input class="text" id="last" name="last" autocomplete="family-name" autocapitalize="words" required>
+        <p class="hint">Please don’t add titles like Dr. or Mr. We’ll find you either way.</p>
+      </div>
+      <button class="send" type="submit">Find my seat</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <section class="result" id="result" hidden aria-live="polite"></section>
+</main>
+
+<script>
+/* ===== SEATING LIST (from your PDF). Edit names here: keep titles (Ptr., Dra., …) — they show in the result only ===== */
+const SEATING = [
+  { group: 'VIP 1',   guests: ['Ptr. Leo Muñoz','Ptr. Jim Baloran','Ptr. Jonlee Muñoz','Ptra. Carla Muñoz','Ptr. Jhorwhin Mansueto','Ptra. Lindy Mansueto','Mervin Galagnara','Cherie Galagnara','Gerry Llaguno','Chiqui Llaguno'] },
+  { group: 'VIP 2',   guests: ['Cheryl Ross Ann Ramos','Dioscoro Ramos','Ernie Angulo','Glenna Aventurado','Jason Aventurado','Rosita Tabar','Ruel Tabar','Dra. Maria Lina Tabar','Jessa Marie Jane Senining','Ralph Christian Senining'] },
+  { group: 'Table 1', guests: ['Chesneigh Anne Spencer Ramos','Charmain Ramos','Leslie Degamo','Loren Pajaron','Sandra Pulvera','Ysabelle Marie Remoroza','Jefferson Vinluan','Zakk Shane Aventurado','Raynald Colubio','Chiyan Jeph Ramos'] },
+  { group: 'Table 2', guests: ['Editha Ramos','Venus Taglucop','Susan Cariaga','Gretchen Mendoza','Rhea Cariaga','John Rosal','John Michael Perpetua','Riovie Nudalo','Vincent Galan'] },
+  { group: 'Table 3', guests: ['Gwendolyn Tabar','Alma Tabar','Aurora Nerquit','Jovany Nerquit','Annalie Legitimas','Jose Ivon Legitimas','Georgila Tabar','Carl Cyril Co','Julius Tabar','Myla Ellen Tabar'] },
+  { group: 'Table 4', guests: ['Fe','Gretel','Michael Ivan Legitimas','Annika Isabelle Legitimas','Jascha Mari Tabar','Raphael Malabo','Carlene Joy Co','Elijah Klariz Tabar','Gabrielle Tabar'] },
+  { group: 'Table 5', guests: ['Cley Yrezabal','Mark Yrezabal','Danica Cezar','Sherwin Corona','Dixter Turion','Don De Paz','RL Bonghanoy','Carl Durado','Nica Durado','Rhea Capuras','Ariel Capuras'] },
+  { group: 'Table 6', guests: ['Cairo Ortiz','Clarice Limchiu','Aiko Abelardo','Victor Dy','Jake Baruel','Cyril Villarante','Dominic John Dosdos','Nana Albiso Dosdos','Chin Bayot','Ayong Belleza'] },
+  { group: 'Table 7', guests: ['Chloe Teves','Bless Devree','Chenaica Salas','Chan Salas','Toning'] }
+];
+const HOME_URL = '/';   // where "Go Back" goes if the guest has no browser history
+
+/* ===== NAME NORMALIZING: lowercase, no spaces/symbols, accents removed (Muñoz = munoz) ===== */
+const norm  = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const TITLE = /^(ptr|ptra|pastor|ps|rev|dr|dra|mr|mrs|ms|miss|sir|madam|engr|atty|fr|hon)\.?$/i;
+const words = s => String(s).trim().split(/\s+/).filter(Boolean);
+const stripTitles = arr => { const a = arr.slice(); while (a.length > 1 && TITLE.test(a[0])) a.shift(); return a; };
+
+/* index every guest once: tokens without the title */
+const GUESTS = SEATING.flatMap(g => g.guests.map(display => ({
+  display, group: g.group, tok: stripTitles(words(display)).map(norm).filter(Boolean)
+})));
+
+/* a guest matches when the typed first name = the first word(s) and the typed last name = the last word(s).
+   Middle names are optional: "Chesneigh" + "Ramos" finds "Chesneigh Anne Spencer Ramos". */
+function findGuests(first, last) {
+  const fk = norm(stripTitles(words(first)).join(' ')), lk = norm(last);
+  const exact = GUESTS.filter(g => {
+    const n = g.tok.length;
+    if (n < 2) return false;
+    for (let i = 1; i < n; i++) {
+      if (g.tok.slice(0, i).join('') !== fk) continue;
+      for (let j = i; j < n; j++) if (g.tok.slice(j).join('') === lk) return true;
+    }
+    return false;
+  });
+  if (exact.length) return { list: exact, soft: false };
+  /* guests listed with only one name (e.g. "Fe", "Toning"): offer as a possible match */
+  const single = GUESTS.filter(g => g.tok.length === 1 && g.tok[0] === fk);
+  return { list: single, soft: single.length > 0 };
+}
+
+/* ===== FORM ===== */
+const $ = id => document.getElementById(id);
+const form = $('form'), msg = $('msg'), result = $('result');
+const OK = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u;
+
+function check(input, label) {
+  const v = input.value.replace(/\s+/g, ' ').trim();
+  input.value = v;
+  input.classList.remove('bad');
+  const letters = (v.match(/\p{L}/gu) || []).length;
+  if (!v)                     return `Please enter your ${label}.`;
+  if (v.length > 40)          return `Your ${label} is too long.`;
+  if (!OK.test(v))            return `Please use letters only in your ${label} (no numbers or symbols).`;
+  if (letters < 2)            return `Please enter your full ${label}.`;
+  return '';
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  msg.textContent = '';
+  const f = $('first'), l = $('last');
+  const err = check(f, 'first name') || check(l, 'last name');
+  if (err) { msg.textContent = err; (check(f,'first name') ? f : l).classList.add('bad'); (check(f,'first name') ? f : l).focus(); return; }
+  show(findGuests(f.value, l.value), f.value, l.value);
+});
+
+/* ===== RESULT ===== */
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n };
+
+function card(g, soft) {
+  const c = el('div', 'multi');
+  c.append(el('p', 'welcome', 'Welcome, ' + g.display));
+  c.append(el('p', 'seated', 'You are seated at'));
+  c.append(el('div', 'seat', g.group));
+  if (soft) c.append(el('p', 'soft', `We found “${g.display}” on the list at ${g.group}. If that’s you, here is your table. If not, please ask our ushers for help.`));
+  c.append(el('p', 'with', 'Seated with you'));
+  const ol = el('ol', 'list');
+  SEATING.find(s => s.group === g.group).guests.forEach(name => ol.append(el('li', name === g.display ? 'me' : '', name)));
+  c.append(ol);
+  return c;
+}
+
+function show({ list, soft }, first, last) {
+  result.replaceChildren();
+  if (list.length) {
+    list.forEach(g => result.append(card(g, soft)));
+  } else {
+    const nf = el('div', 'notfound');
+    nf.append(el('h2', '', 'We couldn’t find you'));
+    nf.append(el('p', '', `We could not find “${first} ${last}” on the guest list. Please check the spelling, or ask our ushers at the entrance and they will gladly help.`));
+    result.append(nf);
+  }
+  const again = el('button', 'again', 'Search again'); again.type = 'button';
+  again.addEventListener('click', () => { result.hidden = true; $('intro').hidden = false; $('first').value = ''; $('last').value = ''; $('first').focus(); window.scrollTo(0, 0) });
+  result.append(again);
+  $('intro').hidden = true; result.hidden = false; window.scrollTo(0, 0);
+}
+
+$('backBtn').addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = HOME_URL; });
+</script>
+</body>
+</html>
