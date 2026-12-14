@@ -23,10 +23,7 @@
   :focus-visible { outline: 2px solid #d9b98f; outline-offset: 3px }
   [hidden] { display: none !important }
 
-  .page { width: min(100%, 520px); margin: 0 auto; padding: clamp(1.25rem,5vw,2.5rem) clamp(1.5rem,6vw,2rem) 3rem }
-  .back { display: inline-flex; align-items: center; gap: .9rem; font-size: .95rem; padding: .4rem 0; margin-bottom: clamp(1.6rem,6vw,2.6rem) }
-  .back svg { width: 2.8rem; height: auto; color: var(--tan); transition: transform .3s }
-  .back:hover svg { transform: translateX(-5px) }
+  .page { width: min(100%, 520px); margin: 0 auto; padding: clamp(2.5rem,9vw,4rem) clamp(1.5rem,6vw,2rem) 3rem }
 
   h1 { font: 400 clamp(2.5rem,11vw,3.4rem)/1.05 var(--head); text-transform: uppercase }
   .lead { font-size: clamp(1.05rem,3.4vw,1.2rem); line-height: 1.45; margin: .9rem 0 1.9rem; max-width: 32ch }
@@ -59,6 +56,7 @@
   .list li::before { content: counter(s); flex: none; width: 1.5rem; font-size: .8rem; color: rgba(251,246,238,.5) }
   .list li.me { background: rgba(165,131,95,.35); font-weight: 600 }
   .list li.me::after { content: "You"; margin-left: auto; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; padding: .2rem .6rem; border-radius: 99px; background: var(--tan); color: #1d120d }
+  .guess { font: 400 clamp(2rem,9vw,2.8rem)/1.15 var(--head); text-transform: uppercase; color: #fff; margin: .4rem 0 1.6rem }
   .again { width: 100%; height: 3.1rem; margin-top: 1.6rem; border-radius: 99px; border: 1px solid rgba(255,255,255,.7); text-transform: uppercase; letter-spacing: .08em; font-size: .9rem; transition: background .25s }
   .again:hover { background: rgba(255,255,255,.1) }
   .multi + .multi { margin-top: 2.4rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,.12) }
@@ -69,11 +67,6 @@
 </head>
 <body>
 <main class="page">
-  <button class="back" id="backBtn" type="button">
-    <svg viewBox="0 0 48 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M47 6H3M8 1 3 6l5 5"/></svg>
-    Go Back
-  </button>
-
   <div id="intro">
     <h1>Find your seat</h1>
     <p class="lead">Enter your name to see where you will be seated and who will be with you.</p>
@@ -101,15 +94,14 @@
 const SEATING = [
   { group: 'VIP 1',   guests: ['Ptr. Leo Muñoz','Ptr. Jim Baloran','Ptr. Jonlee Muñoz','Ptra. Carla Muñoz','Ptr. Jhorwhin Mansueto','Ptra. Lindy Mansueto','Mervin Galagnara','Cherie Galagnara','Gerry Llaguno','Chiqui Llaguno'] },
   { group: 'VIP 2',   guests: ['Cheryl Ross Ann Ramos','Dioscoro Ramos','Ernie Angulo','Glenna Aventurado','Jason Aventurado','Rosita Tabar','Ruel Tabar','Dra. Maria Lina Tabar','Jessa Marie Jane Senining','Ralph Christian Senining'] },
-  { group: 'Table 1', guests: ['Chesneigh Anne Spencer Ramos','Charmain Ramos','Leslie Degamo','Loren Pajaron','Sandra Pulvera','Ysabelle Marie Remoroza','Jefferson Vinluan','Zakk Shane Aventurado','Raynald Colubio','Chiyan Jeph Ramos'] },
-  { group: 'Table 2', guests: ['Editha Ramos','Venus Taglucop','Susan Cariaga','Gretchen Mendoza','Rhea Cariaga','John Rosal','John Michael Perpetua','Riovie Nudalo','Vincent Galan'] },
+  { group: 'Table 1', guests: ['John Michael Perpetua','Chesneigh Anne Spencer Ramos','Charmain Ramos','Leslie Degamo','Loren Pajaron','Sandra Pulvera','Ysabelle Marie Remoroza','Jefferson Vinluan','Zakk Shane Aventurado','Raynald Colubio',] },
+  { group: 'Table 2', guests: ['Chiyan Jeph Ramos','Editha Ramos','Venus Taglucop','Susan Cariaga','Gretchen Mendoza','Rhea Cariaga','John Rosal','Riovie Nudalo','Vincent Galan'] },
   { group: 'Table 3', guests: ['Gwendolyn Tabar','Alma Tabar','Aurora Nerquit','Jovany Nerquit','Annalie Legitimas','Jose Ivon Legitimas','Georgila Tabar','Carl Cyril Co','Julius Tabar','Myla Ellen Tabar'] },
   { group: 'Table 4', guests: ['Fe','Gretel','Michael Ivan Legitimas','Annika Isabelle Legitimas','Jascha Mari Tabar','Raphael Malabo','Carlene Joy Co','Elijah Klariz Tabar','Gabrielle Tabar'] },
   { group: 'Table 5', guests: ['Cley Yrezabal','Mark Yrezabal','Danica Cezar','Sherwin Corona','Dixter Turion','Don De Paz','RL Bonghanoy','Carl Durado','Nica Durado','Rhea Capuras','Ariel Capuras'] },
   { group: 'Table 6', guests: ['Cairo Ortiz','Clarice Limchiu','Aiko Abelardo','Victor Dy','Jake Baruel','Cyril Villarante','Dominic John Dosdos','Nana Albiso Dosdos','Chin Bayot','Ayong Belleza'] },
   { group: 'Table 7', guests: ['Chloe Teves','Bless Devree','Chenaica Salas','Chan Salas','Toning'] }
 ];
-const HOME_URL = '/';   // where "Go Back" goes if the guest has no browser history
 
 /* ===== NAME NORMALIZING: lowercase, no spaces/symbols, accents removed (Muñoz = munoz) ===== */
 const norm  = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -164,7 +156,7 @@ form.addEventListener('submit', e => {
   const f = $('first'), l = $('last');
   const err = check(f, 'first name') || check(l, 'last name');
   if (err) { msg.textContent = err; (check(f,'first name') ? f : l).classList.add('bad'); (check(f,'first name') ? f : l).focus(); return; }
-  show(findGuests(f.value, l.value), f.value, l.value);
+  search(f.value, l.value);
 });
 
 /* ===== RESULT ===== */
@@ -183,6 +175,12 @@ function card(g, soft) {
   return c;
 }
 
+function addAgain() {
+  const again = el('button', 'again', 'Search again'); again.type = 'button';
+  again.addEventListener('click', () => { result.hidden = true; $('intro').hidden = false; $('first').value = ''; $('last').value = ''; $('first').focus(); window.scrollTo(0, 0) });
+  result.append(again);
+}
+
 function show({ list, soft }, first, last) {
   result.replaceChildren();
   if (list.length) {
@@ -193,13 +191,75 @@ function show({ list, soft }, first, last) {
     nf.append(el('p', '', `We could not find “${first} ${last}” on the guest list. Please check the spelling, or ask our ushers at the entrance and they will gladly help.`));
     result.append(nf);
   }
-  const again = el('button', 'again', 'Search again'); again.type = 'button';
-  again.addEventListener('click', () => { result.hidden = true; $('intro').hidden = false; $('first').value = ''; $('last').value = ''; $('first').focus(); window.scrollTo(0, 0) });
-  result.append(again);
+  addAgain();
   $('intro').hidden = true; result.hidden = false; window.scrollTo(0, 0);
 }
 
-$('backBtn').addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = HOME_URL; });
+/* ===== "DID YOU MEAN …?" — finds the nearest name when the spelling is a little off ===== */
+function lev(a, b) {                       // edit distance: how many letters differ (a swapped pair like "jhon"/"john" counts as 1)
+  if (!a) return b.length; if (!b) return a.length;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+const sim = (a, b) => (a || b) ? 1 - lev(a, b) / Math.max(a.length, b.length) : 1;   // 1 = identical, 0 = nothing alike
+
+function suggest(first, last) {
+  const fk = norm(stripTitles(words(first)).join(' ')), lk = norm(last);
+  const strong = [], weak = [];
+  for (const g of GUESTS) {
+    const n = g.tok.length; if (n < 2) continue;
+    let best = 0, weakScore = -1;
+    /* try the name as typed, then with first/last swapped (small penalty) */
+    for (const [a, b, pen] of [[fk, lk, 0], [lk, fk, .03]]) {
+      for (let i = 1; i < n; i++) {
+        const fs = sim(a, g.tok.slice(0, i).join(''));
+        for (let j = i; j < n; j++) {
+          const ls = sim(b, g.tok.slice(j).join(''));
+          if (fs >= .55 && ls >= .55) best = Math.max(best, (fs + ls) / 2 - pen);           // both parts close
+          if (!pen && a.length >= 5 && fs >= .9) weakScore = Math.max(weakScore, ls);        // first name right, last name off
+        }
+      }
+    }
+    if (best >= .72) strong.push([best, g]); else if (weakScore >= 0) weak.push([weakScore, g]);
+  }
+  const top = (arr, k) => arr.sort((x, y) => y[0] - x[0]).slice(0, k).map(x => x[1]);
+  return strong.length ? top(strong, 3) : top(weak, 2);
+}
+
+function suggestScreen(cands, first, last) {
+  let i = 0;
+  const draw = () => {
+    const g = cands[i];
+    result.replaceChildren();
+    const box = el('div', 'multi');
+    box.append(el('p', 'welcome', `We couldn’t find “${first} ${last}” exactly`));
+    box.append(el('p', 'seated', 'Did you mean'));
+    box.append(el('div', 'guess', g.display));
+    const yes = el('button', 'send', 'Yes, that’s me'); yes.type = 'button';
+    yes.addEventListener('click', () => { result.replaceChildren(card(g, false)); addAgain(); window.scrollTo(0, 0) });
+    const no = el('button', 'again', i < cands.length - 1 ? 'No, show another' : 'No, that’s not me'); no.type = 'button';
+    no.addEventListener('click', () => { if (i < cands.length - 1) { i++; draw() } else show({ list: [], soft: false }, first, last) });
+    box.append(yes, no);
+    result.append(box);
+  };
+  draw();
+  $('intro').hidden = true; result.hidden = false; window.scrollTo(0, 0);
+}
+
+/* exact match first; if none, offer the nearest names to confirm; single-name guests last */
+function search(first, last) {
+  const ex = findGuests(first, last);
+  if (ex.list.length && !ex.soft) return show(ex, first, last);
+  const sg = suggest(first, last);
+  if (sg.length) return suggestScreen(sg, first, last);
+  show(ex, first, last);
+}
+
 </script>
 </body>
 </html>
